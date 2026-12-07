@@ -1,0 +1,8 @@
+# level 0 is enough to show the peak. tmpDir is relative to this file.
+# phpVersion is the analysed language version, not the runtime requirement.
+parameters:
+    level: 0
+    phpVersion: 80500
+    tmpDir: tmp
+    paths:
+        - src/sdk-hint.php

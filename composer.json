@@ -1,0 +1,30 @@
+{
+    "name": "zonuexe/phpstan-aws-sdk-memory",
+    "description": "Reproduction of PHPStan memory growth when analysing Aws\\Sdk",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": ">=8.4.1",
+        "ext-simplexml": "*"
+    },
+    "require-dev": {
+        "bamarni/composer-bin-plugin": "^1.8"
+    },
+    "extra": {
+        "bamarni-bin": {
+            "bin-links": false,
+            "forward-command": true
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "bamarni/composer-bin-plugin": true
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "reproduce": "bash reproduce.sh",
+        "compare-cliff": "bash compare-cliff.sh",
+        "measure-kept-factories": "bash measure-kept-factories.sh"
+    }
+}

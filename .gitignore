@@ -1,0 +1,10 @@
+/vendor/
+/vendor-bin/*/vendor/
+/probe/
+/tmp/
+/results/composer-*.log
+.env
+auth.json
+*.spool
+core
+core.*

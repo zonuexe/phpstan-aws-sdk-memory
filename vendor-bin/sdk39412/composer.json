@@ -1,0 +1,10 @@
+{
+    "require": {
+        "php": ">=8.4.1",
+        "ext-simplexml": "*",
+        "aws/aws-sdk-php": "3.394.12"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
