@@ -108,6 +108,20 @@ These counts come from the trees `composer install` extracts. They are not store
 
 `./measure-kept-factories.sh` copies SDK 3.411.0, leaves `createS3` and `createLambda` on the copy, and autoloads that copy ahead of the installed package. The installed `Sdk.php` is not edited. The reported peak falls to 128.5 MB. Factory methods are implemented with `__call`, so deleting a tag does not remove the runtime factory. The same edit removes return-type information, so the drop is consistent with the peak following the tags that remain, and it does not by itself show which part of a client docblock is expensive.
 
+## Workaround
+
+The application that hit this calls only `createS3` and `createLambda`. After `composer install` and `composer update`, a script rewrites `vendor/aws/aws-sdk-php/src/Sdk.php` and deletes every other `@method` line. `strip-sdk-factories.php` in this repository is that filter:
+
+```bash
+php strip-sdk-factories.php vendor/aws/aws-sdk-php/src/Sdk.php createS3 createLambda
+```
+
+Hook it from `post-install-cmd` and `post-update-cmd`. The next install extracts a fresh `Sdk.php`, so the filter has to run again. It refuses to write the file if a name on the keep list is missing, which is what happens when an SDK release changes the tag format.
+
+Runtime behaviour does not change: `Aws\Sdk` still builds every client through `__call`. PHPStan no longer sees the deleted factories. A new `createXxx()` call has to be added to the keep list, or PHPStan reports the method as unknown.
+
+On the isolated file above, keeping those two tags lowers the reported peak from 1.26 GB to 128.5 MB. In the application, the PHPStan run that analyses the file calling `createS3` and `createLambda` went from 1638 MB to 440.5 MB. That second pair includes the rest of the project bootstrap and is not reproduced by the scripts here. This avoids the memory cost. It does not fix PHPStan's handling of the client array shapes.
+
 ## Survey chart
 
 `results/sdk-memory.csv` is an earlier survey of more versions, made by `sample-memory.sh`. That script is not part of the pinned reproduction: `probe/` is gitignored, and each version is `composer update`d at run time, so dependencies are not frozen. `total_mb` converts PHPStan's already-rounded total (`1.26 GB` becomes `1290.2`). The horizontal axis is the versions that were sampled, not an even timeline. 3.396.0 is stored as 1198.1, below 3.395.0; that is the recorded point.
