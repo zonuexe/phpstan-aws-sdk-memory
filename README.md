@@ -128,6 +128,8 @@ On the isolated file above, keeping those two tags lowers the reported peak from
 
 The locked remeasurement agrees with the survey on the step itself: 3.394.12 reports 326.5 MB and 3.395.0 reports 1.26 GB.
 
+`results/sdk-memory-2.4-tip.csv` repeats that survey from 3.394.8 through 3.412.0 with PHPStan `2.4.x-dev@5194b69` (`2.4.0-36-g5194b69f6`), run from a checkout of the `2.4.x` branch rather than the 2.4.0 phar. That commit includes `8884ad343`, which stops a file that merely names a class from depending on every type in its `@method` and `@property` tags. Each of those ten releases reports **84.5 MB**. The 3.395.0 step is gone. The `@method` counts match the 2.4.0 rows (860 on 3.394.8, 910 on 3.412.0).
+
 ![Reported peak by sampled AWS SDK version](results/sdk-memory.png)
 
-Redraw with `python3 plot-memory.py` (matplotlib, DejaVu Sans).
+Redraw with `python3 plot-memory.py` (matplotlib, DejaVu Sans). The tip series is the second line when `results/sdk-memory-2.4-tip.csv` is present. Regenerate it with `sample-memory.sh --phpstan <2.4.x bin> --csv results/sdk-memory-2.4-tip.csv --log-prefix composer-tip --phpstan-label <version>`.
