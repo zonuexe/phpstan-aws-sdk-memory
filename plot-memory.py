@@ -38,9 +38,11 @@ memory = [float(row["total_mb"]) for row in rows]
 index = {version: position for position, version in enumerate(versions)}
 
 fig, ax = plt.subplots(figsize=(11.5, 5.6), layout="constrained")
-ax.plot(versions, memory, color="#1f4e79", marker="o", markersize=5, linewidth=1.6, label="PHPStan 2.4.0")
-ax.axhline(1024, color="#b85c38", linewidth=0.8, linestyle="--")
+ax.axhline(1024, color="#b85c38", linewidth=0.8, linestyle="--", zorder=0)
 ax.text(0.01, 1040, "1 GiB", color="#b85c38", fontsize=9, transform=ax.get_yaxis_transform())
+ax.axhline(85, color="#6b7280", linewidth=0.8, linestyle="--", zorder=0)
+ax.text(0.01, 100, "85 MB", color="#6b7280", fontsize=9, transform=ax.get_yaxis_transform())
+ax.plot(versions, memory, color="#1f4e79", marker="o", markersize=5, linewidth=1.6, label="PHPStan 2.4.0")
 
 if tip_path.is_file():
     tip_rows = load_rows(tip_path)
@@ -54,17 +56,6 @@ if tip_path.is_file():
     tip_x = [tip_x[i] for i in order]
     tip_y = [tip_y[i] for i in order]
     ax.plot(tip_x, tip_y, color="#1b7f4e", marker="s", markersize=5, linewidth=1.6, label=tip_label)
-
-cliff = versions.index("3.395.0")
-ax.scatter([versions[cliff]], [memory[cliff]], color="#b00020", zorder=3, s=36)
-ax.annotate(
-    "3.395.0 adds @phpstan-method array shapes\n(@method count stays 860; 2.4.0 peak jumps)",
-    xy=(versions[cliff], memory[cliff]),
-    xytext=(versions[max(0, cliff - 8)], 700),
-    fontsize=9,
-    color="#b00020",
-    arrowprops={"arrowstyle": "->", "color": "#b00020", "linewidth": 0.8},
-)
 
 ax.set_title("PHPStan reported peak while analysing Aws\\Sdk\n(x axis is sampled releases, not an even timeline)")
 ax.set_xlabel("aws/aws-sdk-php")
